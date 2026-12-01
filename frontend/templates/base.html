@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>{% block title %}Course Content Manager{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set ep = request.endpoint or '' %}
+  {% if current_user %}
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="brand" href="{{ url_for('dashboard') }}" aria-label="Course Content Manager home">
+        <span class="logo">C</span><span class="brand-copy">Course<span>Content Manager</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+      <div class="nav-area" id="primary-navigation">
+        <nav aria-label="Main navigation">
+          <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' else '' }}"><span class="nav-mark">⌂</span>Dashboard</a>
+          <a href="{{ url_for('course_list') }}" class="{{ 'active' if ep in ('course_list', 'course_new', 'course_detail', 'course_edit', 'content_new', 'content_edit') else '' }}"><span class="nav-mark">▤</span>Courses</a>
+          {% if current_user.role == 'teacher' %}
+          <a href="{{ url_for('students') }}" class="{{ 'active' if ep == 'students' else '' }}"><span class="nav-mark">♧</span>Students</a>
+          <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' else '' }}"><span class="nav-mark">◉</span>Profile</a>
+          {% endif %}
+        </nav>
+        <div class="nav-tools">
+          <form class="search" action="{{ url_for('search_page') }}" method="get" role="search">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" name="q" placeholder="Search courses and content" aria-label="Search courses and content" value="{{ keyword if keyword is defined else '' }}">
+            <button type="submit" aria-label="Search">Search</button>
+          </form>
+          <div class="account-chip"><span class="avatar">{{ current_user.username[:1]|upper }}</span><span class="account-text"><strong>{{ current_user.username }}</strong><small>{{ current_user.role|title }}</small></span></div>
+          <form method="post" action="{{ url_for('logout') }}"><button class="logout-button" type="submit">Log out</button></form>
+        </div>
+      </div>
+    </div>
+  </header>
+  {% else %}
+  <header class="auth-topbar"><a class="brand" href="{{ url_for('login') }}"><span class="logo">C</span><span class="brand-copy">Course<span>Content Manager</span></span></a></header>
+  {% endif %}
+  <main class="wrap main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer"><div class="wrap"><span>Course Content Manager</span><span>College project · PRJ-B058</span></div></footer>
+  <script>
+    (() => {
+      const toggle = document.querySelector('.menu-toggle');
+      const nav = document.querySelector('#primary-navigation');
+      if (!toggle || !nav) return;
+      toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        nav.classList.toggle('is-open', !open);
+      });
+    })();
+  </script>
+</body>
+</html>
